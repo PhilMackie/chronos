@@ -8,7 +8,7 @@ Each row is a time entry with UUID, client, project, duration, etc.
 import csv
 import uuid
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 import config
 
@@ -113,11 +113,17 @@ def stop_timer(data: dict) -> dict:
 
     start_time = datetime.fromisoformat(entry["start_time"])
 
-    # Strip timezone info to make both naive for subtraction
-    if end_time.tzinfo is not None:
-        end_time = end_time.replace(tzinfo=None)
-    if start_time.tzinfo is not None:
-        start_time = start_time.replace(tzinfo=None)
+    # Convert both to UTC-aware for correct subtraction, then compare.
+    # Browser sends UTC (Z suffix), server stores local naive time.
+    if end_time.tzinfo is not None and start_time.tzinfo is None:
+        # Convert UTC end_time to local naive time
+        end_time = end_time.astimezone(tz=None).replace(tzinfo=None)
+    elif end_time.tzinfo is None and start_time.tzinfo is not None:
+        start_time = start_time.astimezone(tz=None).replace(tzinfo=None)
+    elif end_time.tzinfo is not None and start_time.tzinfo is not None:
+        # Both aware - convert to local naive
+        end_time = end_time.astimezone(tz=None).replace(tzinfo=None)
+        start_time = start_time.astimezone(tz=None).replace(tzinfo=None)
     total_seconds = int((end_time - start_time).total_seconds())
     duration_seconds = max(0, total_seconds - pause_seconds)
 
