@@ -551,7 +551,186 @@ function esc(str) {
     return div.innerHTML;
 }
 
+// ============ Random Interval Timer ============
+
+const RANDOM_KEY = 'chronos_random';
+let randomInterval = null;
+let randomState = null; // { targetMs, startedAt, running }
+
+function randomPickDuration() {
+    const min = parseInt(document.getElementById('random-min').value) || 5;
+    const max = parseInt(document.getElementById('random-max').value) || 15;
+    const lo = Math.min(min, max);
+    const hi = Math.max(min, max);
+    const minutes = lo + Math.random() * (hi - lo);
+    return Math.round(minutes * 60) * 1000; // ms
+}
+
+function saveRandomState() {
+    if (randomState) {
+        localStorage.setItem(RANDOM_KEY, JSON.stringify(randomState));
+    } else {
+        localStorage.removeItem(RANDOM_KEY);
+    }
+}
+
+function playChime() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Two-tone chime: high then low
+        const freqs = [660, 880, 660];
+        for (let i = 0; i < freqs.length; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = 'sine';
+            osc.frequency.value = freqs[i];
+            gain.gain.value = 0.25;
+            const start = ctx.currentTime + i * 0.2;
+            osc.start(start);
+            osc.stop(start + 0.15);
+        }
+    } catch (e) {
+        console.error('Chime failed:', e);
+    }
+}
+
+function playResetTone() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = 440;
+        gain.gain.value = 0.15;
+        osc.start(ctx.currentTime + 0.8);
+        osc.stop(ctx.currentTime + 0.95);
+    } catch (e) {
+        console.error('Reset tone failed:', e);
+    }
+}
+
+function randomStart() {
+    const targetMs = randomPickDuration();
+    randomState = {
+        targetMs,
+        startedAt: Date.now(),
+        running: true,
+        minVal: document.getElementById('random-min').value,
+        maxVal: document.getElementById('random-max').value
+    };
+    saveRandomState();
+    updateRandomUI();
+    startRandomInterval();
+}
+
+function randomStop() {
+    randomState = null;
+    saveRandomState();
+    stopRandomInterval();
+    updateRandomUI();
+}
+
+function randomRestart() {
+    // Chime for completion, short tone for restart
+    playChime();
+    sendNotification('Chronos - Random Timer', 'Interval complete, restarting...');
+
+    const targetMs = randomPickDuration();
+    randomState.targetMs = targetMs;
+    randomState.startedAt = Date.now();
+    saveRandomState();
+
+    // Play restart tone after a brief pause
+    setTimeout(playResetTone, 800);
+}
+
+function updateRandomDisplay() {
+    const display = document.getElementById('random-display');
+    const info = document.getElementById('random-info');
+
+    if (!randomState || !randomState.running) return;
+
+    const elapsed = Date.now() - randomState.startedAt;
+    const remaining = randomState.targetMs - elapsed;
+
+    if (remaining <= 0) {
+        randomRestart();
+        return;
+    }
+
+    const totalSeconds = Math.ceil(remaining / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    display.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+    const targetMin = Math.round(randomState.targetMs / 60000);
+    info.textContent = `${targetMin}m interval`;
+}
+
+function updateRandomUI() {
+    const display = document.getElementById('random-display');
+    const info = document.getElementById('random-info');
+    const btnStart = document.getElementById('btn-random-start');
+    const btnStop = document.getElementById('btn-random-stop');
+    const config = document.getElementById('random-config');
+
+    if (randomState && randomState.running) {
+        display.classList.add('active');
+        btnStart.classList.add('hidden');
+        btnStop.classList.remove('hidden');
+        config.style.opacity = '0.3';
+        config.style.pointerEvents = 'none';
+        updateRandomDisplay();
+    } else {
+        display.classList.remove('active');
+        display.textContent = '--:--';
+        info.textContent = '';
+        btnStart.classList.remove('hidden');
+        btnStop.classList.add('hidden');
+        config.style.opacity = '';
+        config.style.pointerEvents = '';
+    }
+}
+
+function startRandomInterval() {
+    if (randomInterval) clearInterval(randomInterval);
+    randomInterval = setInterval(updateRandomDisplay, 1000);
+    updateRandomDisplay();
+}
+
+function stopRandomInterval() {
+    if (randomInterval) {
+        clearInterval(randomInterval);
+        randomInterval = null;
+    }
+}
+
+function loadRandomState() {
+    const saved = localStorage.getItem(RANDOM_KEY);
+    if (!saved) return;
+
+    try {
+        randomState = JSON.parse(saved);
+        if (randomState && randomState.running) {
+            // Restore min/max inputs
+            if (randomState.minVal) document.getElementById('random-min').value = randomState.minVal;
+            if (randomState.maxVal) document.getElementById('random-max').value = randomState.maxVal;
+            updateRandomUI();
+            startRandomInterval();
+        }
+    } catch (e) {
+        randomState = null;
+        localStorage.removeItem(RANDOM_KEY);
+    }
+}
+
 // ============ Init ============
 
 updateModeUI();
 loadTimerState();
+loadRandomState();

@@ -260,6 +260,55 @@ select:focus {
     border-bottom: 1px solid var(--border);
 }
 
+/* Accordions */
+.accordion {
+    margin-bottom: var(--spacing);
+}
+
+.accordion-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.625rem;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.accordion-toggle:hover {
+    color: var(--text-primary);
+}
+
+.accordion-arrow::after {
+    content: '\25B2';
+    font-size: 0.5rem;
+}
+
+.accordion.collapsed .accordion-arrow::after {
+    content: '\25BC';
+}
+
+.accordion-body {
+    overflow: hidden;
+    max-height: 2000px;
+    transition: max-height 0.3s ease, opacity 0.2s ease;
+    opacity: 1;
+}
+
+.accordion.collapsed .accordion-body {
+    max-height: 0;
+    opacity: 0;
+}
+
 /* Mode toggle */
 .mode-toggle {
     display: flex;
@@ -378,6 +427,45 @@ select:focus {
 .btn-stop:hover {
     background: #ff4136;
     color: var(--bg-primary);
+}
+
+/* Random interval timer */
+.random-timer-section {
+    text-align: center;
+    padding: 16px 0;
+    margin-bottom: var(--spacing);
+    border: 1px solid var(--border);
+}
+
+.random-timer-display {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.random-timer-display.active {
+    color: #ff9f1c;
+}
+
+.random-timer-info {
+    font-size: 0.625rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    min-height: 1.5em;
+    margin-bottom: 8px;
+}
+
+.random-timer-section .filter-row {
+    padding: 0 var(--spacing);
+    margin-bottom: 0;
+}
+
+.random-timer-section .timer-controls {
+    margin-top: 12px;
 }
 
 /* Manual entry toggle */

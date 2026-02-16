@@ -9,6 +9,13 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+// Accordion toggle with localStorage persistence
+function toggleAccordion(id) {
+    const acc = document.getElementById(id);
+    acc.classList.toggle('collapsed');
+    localStorage.setItem('acc_' + id, acc.classList.contains('collapsed') ? 'collapsed' : 'open');
+}
+
 // Utility function for showing status messages
 function showStatus(message, type) {
     const el = document.getElementById('status');

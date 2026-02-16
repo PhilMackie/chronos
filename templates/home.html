@@ -11,92 +11,138 @@
 
 <div id="status" class="status hidden"></div>
 
-<!-- Mode Toggle -->
-<div class="mode-toggle">
-    <button class="mode-btn active" id="mode-stopwatch" onclick="setTimerMode('stopwatch')">Stopwatch</button>
-    <button class="mode-btn" id="mode-countdown" onclick="setTimerMode('countdown')">Countdown</button>
-</div>
+<!-- Timer Accordion -->
+<div class="accordion" id="acc-timer">
+    <button class="accordion-toggle" onclick="toggleAccordion('acc-timer')">
+        <span>Timer</span>
+        <span class="accordion-arrow"></span>
+    </button>
+    <div class="accordion-body">
+        <!-- Mode Toggle -->
+        <div class="mode-toggle">
+            <button class="mode-btn active" id="mode-stopwatch" onclick="setTimerMode('stopwatch')">Stopwatch</button>
+            <button class="mode-btn" id="mode-countdown" onclick="setTimerMode('countdown')">Countdown</button>
+        </div>
 
-<!-- Countdown Input (hidden by default) -->
-<div class="countdown-input hidden" id="countdown-input">
-    <div class="form-group">
-        <label for="countdown-minutes">Minutes</label>
-        <input type="number" id="countdown-minutes" min="1" step="1" placeholder="25" value="25">
+        <!-- Countdown Input (hidden by default) -->
+        <div class="countdown-input hidden" id="countdown-input">
+            <div class="form-group">
+                <label for="countdown-minutes">Minutes</label>
+                <input type="number" id="countdown-minutes" min="1" step="1" placeholder="25" value="25">
+            </div>
+        </div>
+
+        <!-- Timer Section -->
+        <div class="timer-section">
+            <div class="timer-display" id="timer-display">00:00:00</div>
+            <div class="timer-info" id="timer-info"></div>
+
+            <div class="timer-controls">
+                <button class="btn timer-btn" id="btn-play" onclick="timerStart()">Start</button>
+                <button class="btn timer-btn hidden" id="btn-pause" onclick="timerPause()">Pause</button>
+                <button class="btn timer-btn hidden" id="btn-resume" onclick="timerResume()">Resume</button>
+                <button class="btn btn-stop hidden" id="btn-stop" onclick="timerStop()">Stop</button>
+            </div>
+        </div>
+
+        <!-- Client/Project Selector -->
+        <div class="form-group">
+            <label for="timer-client">Client</label>
+            <select id="timer-client" onchange="loadProjects()">
+                <option value="">Select client...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="timer-project">Project</label>
+            <select id="timer-project" disabled>
+                <option value="">Select project...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="timer-notes">Notes</label>
+            <input type="text" id="timer-notes" placeholder="What are you working on?">
+        </div>
+
+        <!-- Manual Entry Toggle -->
+        <div class="manual-toggle">
+            <button class="btn btn-secondary" id="btn-manual-toggle" onclick="toggleManualEntry()">+ Manual Entry</button>
+        </div>
+
+        <div id="manual-form" class="hidden">
+            <div class="section-label">Manual Entry</div>
+            <div class="form-group">
+                <label for="manual-date">Date</label>
+                <input type="date" id="manual-date">
+            </div>
+            <div class="form-group">
+                <label for="manual-client">Client</label>
+                <select id="manual-client" onchange="loadManualProjects()">
+                    <option value="">Select client...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="manual-project">Project</label>
+                <select id="manual-project" disabled>
+                    <option value="">Select project...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="manual-duration">Duration (minutes)</label>
+                <input type="number" id="manual-duration" min="1" step="1" placeholder="60">
+            </div>
+            <div class="form-group">
+                <label for="manual-notes">Notes</label>
+                <input type="text" id="manual-notes" placeholder="What did you work on?">
+            </div>
+            <button class="btn" onclick="submitManualEntry()">Log Entry</button>
+        </div>
     </div>
 </div>
 
-<!-- Timer Section -->
-<div class="timer-section">
-    <div class="timer-display" id="timer-display">00:00:00</div>
-    <div class="timer-info" id="timer-info"></div>
+<!-- Random Timer Accordion -->
+<div class="accordion" id="acc-random">
+    <button class="accordion-toggle" onclick="toggleAccordion('acc-random')">
+        <span>Random Timer</span>
+        <span class="accordion-arrow"></span>
+    </button>
+    <div class="accordion-body">
+        <div class="random-timer-section">
+            <div class="random-timer-display" id="random-display">--:--</div>
+            <div class="random-timer-info" id="random-info"></div>
 
-    <div class="timer-controls">
-        <button class="btn timer-btn" id="btn-play" onclick="timerStart()">Start</button>
-        <button class="btn timer-btn hidden" id="btn-pause" onclick="timerPause()">Pause</button>
-        <button class="btn timer-btn hidden" id="btn-resume" onclick="timerResume()">Resume</button>
-        <button class="btn btn-stop hidden" id="btn-stop" onclick="timerStop()">Stop</button>
+            <div class="filter-row" id="random-config">
+                <div class="form-group">
+                    <label for="random-min">Min (min)</label>
+                    <input type="number" id="random-min" min="1" step="1" value="5">
+                </div>
+                <div class="form-group">
+                    <label for="random-max">Max (min)</label>
+                    <input type="number" id="random-max" min="1" step="1" value="15">
+                </div>
+            </div>
+
+            <div class="timer-controls">
+                <button class="btn timer-btn" id="btn-random-start" onclick="randomStart()">Start</button>
+                <button class="btn btn-stop hidden" id="btn-random-stop" onclick="randomStop()">Stop</button>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Client/Project Selector -->
-<div class="form-group">
-    <label for="timer-client">Client</label>
-    <select id="timer-client" onchange="loadProjects()">
-        <option value="">Select client...</option>
-    </select>
-</div>
-
-<div class="form-group">
-    <label for="timer-project">Project</label>
-    <select id="timer-project" disabled>
-        <option value="">Select project...</option>
-    </select>
-</div>
-
-<div class="form-group">
-    <label for="timer-notes">Notes</label>
-    <input type="text" id="timer-notes" placeholder="What are you working on?">
-</div>
-
-<!-- Manual Entry Toggle -->
-<div class="manual-toggle">
-    <button class="btn btn-secondary" id="btn-manual-toggle" onclick="toggleManualEntry()">+ Manual Entry</button>
-</div>
-
-<div id="manual-form" class="hidden">
-    <div class="section-label">Manual Entry</div>
-    <div class="form-group">
-        <label for="manual-date">Date</label>
-        <input type="date" id="manual-date">
-    </div>
-    <div class="form-group">
-        <label for="manual-client">Client</label>
-        <select id="manual-client" onchange="loadManualProjects()">
-            <option value="">Select client...</option>
-        </select>
-    </div>
-    <div class="form-group">
-        <label for="manual-project">Project</label>
-        <select id="manual-project" disabled>
-            <option value="">Select project...</option>
-        </select>
-    </div>
-    <div class="form-group">
-        <label for="manual-duration">Duration (minutes)</label>
-        <input type="number" id="manual-duration" min="1" step="1" placeholder="60">
-    </div>
-    <div class="form-group">
-        <label for="manual-notes">Notes</label>
-        <input type="text" id="manual-notes" placeholder="What did you work on?">
-    </div>
-    <button class="btn" onclick="submitManualEntry()">Log Entry</button>
-</div>
-
-<!-- Recent Entries -->
-<div class="section-label">Recent</div>
-<div id="recent-entries" class="entries-list">
-    <div class="placeholder-content">
-        <p>No entries yet</p>
+<!-- Recent Entries Accordion -->
+<div class="accordion" id="acc-recent">
+    <button class="accordion-toggle" onclick="toggleAccordion('acc-recent')">
+        <span>Recent Entries</span>
+        <span class="accordion-arrow"></span>
+    </button>
+    <div class="accordion-body">
+        <div id="recent-entries" class="entries-list">
+            <div class="placeholder-content">
+                <p>No entries yet</p>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -113,5 +159,13 @@
 document.getElementById('manual-date').valueAsDate = new Date();
 loadClients();
 loadRecentEntries();
+
+// Restore accordion states from localStorage
+document.querySelectorAll('.accordion').forEach(acc => {
+    const saved = localStorage.getItem('acc_' + acc.id);
+    if (saved === 'collapsed') {
+        acc.classList.add('collapsed');
+    }
+});
 </script>
 {% endblock %}
