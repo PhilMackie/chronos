@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Clients - Chronos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/" class="back-btn">&larr;</a>
+    <h1>Clients</h1>
+</div>
+
+<div id="status" class="status hidden"></div>
+
+<!-- Add Client Form -->
+<div class="form-group">
+    <label for="new-client-name">New Client</label>
+    <div class="add-project-form" style="padding-left: 0;">
+        <input type="text" id="new-client-name" placeholder="Client name">
+        <button onclick="addClient()">Add</button>
+    </div>
+</div>
+
+<!-- Client List -->
+<div class="section-label">Active Clients</div>
+<div id="client-list" class="client-list">
+    <div class="placeholder-content">
+        <p>No clients yet</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let clientsData = [];
+
+async function loadClients() {
+    try {
+        const response = await fetch('/api/clients');
+        clientsData = await response.json();
+        renderClients();
+    } catch (err) {
+        showStatus('Failed to load clients', 'error');
+    }
+}
+
+function renderClients() {
+    const container = document.getElementById('client-list');
+
+    if (!clientsData.length) {
+        container.innerHTML = '<div class="placeholder-content"><p>No clients yet</p></div>';
+        return;
+    }
+
+    container.innerHTML = clientsData.map(client => `
+        <div class="client-item">
+            <div class="client-header">
+                <div>
+                    <span class="client-name">${esc(client.name)}</span>
+                    <span class="client-slug">${esc(client.slug)}</span>
+                </div>
+                <div class="client-actions">
+                    <button class="deactivate" onclick="deactivateClient('${esc(client.slug)}')">Remove</button>
+                </div>
+            </div>
+            <div class="project-list">
+                ${client.projects.map(p => `
+                    <div class="project-item">
+                        <span>${esc(p.name)}</span>
+                        <span style="color: var(--text-secondary); font-size: 0.625rem;">${esc(p.slug)}</span>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="add-project-form">
+                <input type="text" id="proj-${esc(client.slug)}" placeholder="New project name">
+                <button onclick="addProject('${esc(client.slug)}')">Add Project</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function addClient() {
+    const input = document.getElementById('new-client-name');
+    const name = input.value.trim();
+    if (!name) return;
+
+    try {
+        const response = await fetch('/api/clients', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name })
+        });
+        const result = await response.json();
+
+        if (response.ok) {
+            showStatus(`Client "${name}" created`, 'success');
+            input.value = '';
+            loadClients();
+        } else {
+            showStatus(result.error || 'Failed to create client', 'error');
+        }
+    } catch (err) {
+        showStatus('Network error', 'error');
+    }
+}
+
+async function addProject(clientSlug) {
+    const input = document.getElementById('proj-' + clientSlug);
+    const name = input.value.trim();
+    if (!name) return;
+
+    try {
+        const response = await fetch(`/api/clients/${clientSlug}/projects`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name })
+        });
+        const result = await response.json();
+
+        if (response.ok) {
+            showStatus(`Project "${name}" added`, 'success');
+            input.value = '';
+            loadClients();
+        } else {
+            showStatus(result.error || 'Failed to add project', 'error');
+        }
+    } catch (err) {
+        showStatus('Network error', 'error');
+    }
+}
+
+async function deactivateClient(slug) {
+    if (!confirm('Deactivate this client?')) return;
+
+    try {
+        const response = await fetch(`/api/clients/${slug}`, { method: 'DELETE' });
+        const result = await response.json();
+
+        if (response.ok) {
+            showStatus('Client deactivated', 'success');
+            loadClients();
+        } else {
+            showStatus(result.error || 'Failed to deactivate', 'error');
+        }
+    } catch (err) {
+        showStatus('Network error', 'error');
+    }
+}
+
+function esc(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// Enter key support for client name input
+document.getElementById('new-client-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addClient();
+});
+
+loadClients();
+</script>
+{% endblock %}

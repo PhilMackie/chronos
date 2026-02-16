@@ -1,0 +1,10 @@
+# Credentials - NEVER commit
+credentials/
+.env*
+
+# Python
+__pycache__/
+*.pyc
+
+# Data files
+data/

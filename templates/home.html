@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Chronos{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Chronos</h1>
+    <p class="subtitle">Time Tracking</p>
+    <a href="/logout" class="logout-btn">Logout</a>
+</div>
+
+<div id="status" class="status hidden"></div>
+
+<!-- Mode Toggle -->
+<div class="mode-toggle">
+    <button class="mode-btn active" id="mode-stopwatch" onclick="setTimerMode('stopwatch')">Stopwatch</button>
+    <button class="mode-btn" id="mode-countdown" onclick="setTimerMode('countdown')">Countdown</button>
+</div>
+
+<!-- Countdown Input (hidden by default) -->
+<div class="countdown-input hidden" id="countdown-input">
+    <div class="form-group">
+        <label for="countdown-minutes">Minutes</label>
+        <input type="number" id="countdown-minutes" min="1" step="1" placeholder="25" value="25">
+    </div>
+</div>
+
+<!-- Timer Section -->
+<div class="timer-section">
+    <div class="timer-display" id="timer-display">00:00:00</div>
+    <div class="timer-info" id="timer-info"></div>
+
+    <div class="timer-controls">
+        <button class="btn timer-btn" id="btn-play" onclick="timerStart()">Start</button>
+        <button class="btn timer-btn hidden" id="btn-pause" onclick="timerPause()">Pause</button>
+        <button class="btn timer-btn hidden" id="btn-resume" onclick="timerResume()">Resume</button>
+        <button class="btn btn-stop hidden" id="btn-stop" onclick="timerStop()">Stop</button>
+    </div>
+</div>
+
+<!-- Client/Project Selector -->
+<div class="form-group">
+    <label for="timer-client">Client</label>
+    <select id="timer-client" onchange="loadProjects()">
+        <option value="">Select client...</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="timer-project">Project</label>
+    <select id="timer-project" disabled>
+        <option value="">Select project...</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="timer-notes">Notes</label>
+    <input type="text" id="timer-notes" placeholder="What are you working on?">
+</div>
+
+<!-- Manual Entry Toggle -->
+<div class="manual-toggle">
+    <button class="btn btn-secondary" id="btn-manual-toggle" onclick="toggleManualEntry()">+ Manual Entry</button>
+</div>
+
+<div id="manual-form" class="hidden">
+    <div class="section-label">Manual Entry</div>
+    <div class="form-group">
+        <label for="manual-date">Date</label>
+        <input type="date" id="manual-date">
+    </div>
+    <div class="form-group">
+        <label for="manual-client">Client</label>
+        <select id="manual-client" onchange="loadManualProjects()">
+            <option value="">Select client...</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="manual-project">Project</label>
+        <select id="manual-project" disabled>
+            <option value="">Select project...</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="manual-duration">Duration (minutes)</label>
+        <input type="number" id="manual-duration" min="1" step="1" placeholder="60">
+    </div>
+    <div class="form-group">
+        <label for="manual-notes">Notes</label>
+        <input type="text" id="manual-notes" placeholder="What did you work on?">
+    </div>
+    <button class="btn" onclick="submitManualEntry()">Log Entry</button>
+</div>
+
+<!-- Recent Entries -->
+<div class="section-label">Recent</div>
+<div id="recent-entries" class="entries-list">
+    <div class="placeholder-content">
+        <p>No entries yet</p>
+    </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav-bottom">
+    <a href="/clients" class="btn btn-secondary">Clients</a>
+    <a href="/export" class="btn btn-secondary">Export</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/timer.js"></script>
+<script>
+document.getElementById('manual-date').valueAsDate = new Date();
+loadClients();
+loadRecentEntries();
+</script>
+{% endblock %}

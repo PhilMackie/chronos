@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Chronos{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Chronos</h1>
+    <p class="subtitle">Enter PIN to continue</p>
+</div>
+
+<div id="status" class="status {% if not error %}hidden{% else %}error{% endif %}">
+    {{ error or '' }}
+</div>
+
+<div class="pin-display">
+    <div class="pin-dots">
+        <span class="dot" data-index="0"></span>
+        <span class="dot" data-index="1"></span>
+        <span class="dot" data-index="2"></span>
+        <span class="dot" data-index="3"></span>
+        <span class="dot" data-index="4"></span>
+        <span class="dot" data-index="5"></span>
+    </div>
+</div>
+
+<form id="pin-form" method="POST" action="/login">
+    <input type="hidden" id="pin-input" name="pin" value="">
+
+    <div class="keypad">
+        <button type="button" class="key" data-value="1">1</button>
+        <button type="button" class="key" data-value="2">2</button>
+        <button type="button" class="key" data-value="3">3</button>
+        <button type="button" class="key" data-value="4">4</button>
+        <button type="button" class="key" data-value="5">5</button>
+        <button type="button" class="key" data-value="6">6</button>
+        <button type="button" class="key" data-value="7">7</button>
+        <button type="button" class="key" data-value="8">8</button>
+        <button type="button" class="key" data-value="9">9</button>
+        <button type="button" class="key clear" data-value="clear">C</button>
+        <button type="button" class="key" data-value="0">0</button>
+        <button type="submit" class="key enter">&#10003;</button>
+    </div>
+</form>
+
+{% if locked_seconds %}
+<p class="lockout-message">Too many attempts. Try again in {{ locked_seconds }} seconds.</p>
+{% endif %}
+{% endblock %}
+
+{% block head %}
+<style>
+.pin-display {
+    margin: 32px 0;
+    text-align: center;
+}
+
+.pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--text-secondary);
+    border-radius: 50%;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.dot.filled {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.key {
+    aspect-ratio: 1;
+    font-size: 1.75rem;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: none;
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.1s, background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.key:active {
+    transform: scale(0.95);
+    background: var(--bg-secondary);
+}
+
+.key.clear {
+    color: #ff4136;
+}
+
+.key.enter {
+    background: var(--accent);
+    color: white;
+}
+
+.key:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.lockout-message {
+    text-align: center;
+    color: #ff4136;
+    margin-top: 24px;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PIN_LENGTH = 6;
+let currentPin = '';
+const pinInput = document.getElementById('pin-input');
+const dots = document.querySelectorAll('.dot');
+const form = document.getElementById('pin-form');
+
+function updateDisplay() {
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('filled', i < currentPin.length);
+    });
+    pinInput.value = currentPin;
+}
+
+function addDigit(digit) {
+    if (currentPin.length < PIN_LENGTH) {
+        currentPin += digit;
+        updateDisplay();
+    }
+}
+
+function clearPin() {
+    currentPin = '';
+    updateDisplay();
+}
+
+document.querySelectorAll('.key[data-value]').forEach(key => {
+    key.addEventListener('click', () => {
+        const value = key.dataset.value;
+        if (value === 'clear') {
+            clearPin();
+        } else {
+            addDigit(value);
+        }
+    });
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') {
+        addDigit(e.key);
+    } else if (e.key === 'Backspace') {
+        currentPin = currentPin.slice(0, -1);
+        updateDisplay();
+    } else if (e.key === 'Escape') {
+        clearPin();
+    }
+});
+</script>
+{% endblock %}
